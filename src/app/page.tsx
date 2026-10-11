@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useFirebase, initiateAnonymousSignIn } from '@/firebase';
@@ -13,6 +13,15 @@ function HomePageContent() {
   const { auth, firestore, user, isUserLoading } = useFirebase();
   const bgImage = PlaceHolderImages.find((img) => img.id === 'login-bg');
   const didInitAuth = useRef(false);
+  const [slow, setSlow] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 8000);
+    const h = (e: Event) => setAuthError(String((e as CustomEvent).detail));
+    window.addEventListener('auth-signin-failed', h);
+    return () => { clearTimeout(t); window.removeEventListener('auth-signin-failed', h); };
+  }, []);
 
   useEffect(() => {
     if (didInitAuth.current) return;
@@ -38,6 +47,14 @@ function HomePageContent() {
         <div className="text-center text-primary-foreground">
           <h1 className="text-2xl font-bold">Connecting...</h1>
           <p>Initializing your session...</p>
+          {(slow || authError) && (
+            <div className="mt-4 space-y-2">
+              <p className="text-sm text-red-300">
+                {authError ? `Connection failed (${authError}). ` : ''}Taking longer than expected.
+              </p>
+              <button className="underline" onClick={() => window.location.reload()}>Tap to retry</button>
+            </div>
+          )}
         </div>
       </main>
     );
@@ -82,3 +99,4 @@ export default function HomePage() {
         </GameProvider>
     )
 }
+

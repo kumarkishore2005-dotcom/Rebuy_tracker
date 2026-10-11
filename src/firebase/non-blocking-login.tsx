@@ -10,7 +10,7 @@ import {
 /** Initiate anonymous sign-in (non-blocking). */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
   // CRITICAL: Call signInAnonymously directly. Do NOT use 'await signInAnonymously(...)'.
-  signInAnonymously(authInstance);
+  signInAnonymously(authInstance).catch((e) => { console.error("Anonymous sign-in failed:", e); window.dispatchEvent(new CustomEvent("auth-signin-failed", { detail: e?.code || String(e) })); });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
@@ -27,3 +27,4 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
   signInWithEmailAndPassword(authInstance, email, password);
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
+
